@@ -2,7 +2,8 @@ name: Daily Mod Tracker
 
 on:
   schedule:
-    - cron: "0 4,5 * * *" # handles DST for America/New_York midnight
+    - cron: "7 0 * * *"
+      timezone: "America/New_York"
   workflow_dispatch:
 
 concurrency:
@@ -28,14 +29,6 @@ jobs:
         run: |
           pip install cloudscraper matplotlib requests beautifulsoup4 playwright
           python -m playwright install --with-deps chromium
-
-      - name: Run only at midnight ET
-        run: |
-          HOUR=$(TZ=America/New_York date +%H)
-          if [ "$HOUR" != "00" ]; then
-            echo "Not midnight ET; exiting."
-            exit 0
-          fi
 
       - name: Run tracker
         env:
