@@ -1113,39 +1113,39 @@ def extract_curseforge_files_from_next_payload(html: str) -> list[dict[str, Any]
     Parse server-rendered Next.js chunks and extract the structured `files` payload.
     """
     chunk_pattern = re.compile(r'_next_f\.push\(\[\d+,"((?:\\.|[^"\\])*)"\]\)')
+    record_pattern = re.compile(r"^[0-9a-f]+:(\[.*)$", re.MULTILINE)
     out: list[dict[str, Any]] = []
     seen_ids: set[int] = set()
 
     for raw_chunk in chunk_pattern.findall(html):
         try:
             decoded = json.loads(f"\"{raw_chunk}\"")
-        except Exception:
+        except json.JSONDecodeError:
             continue
 
-        if "\"files\":[" not in decoded or ":" not in decoded:
-            continue
-
-        payload = decoded.split(":", 1)[1]
-        try:
-            obj = json.loads(payload)
-        except Exception:
-            continue
-
-        if not (isinstance(obj, list) and len(obj) >= 4 and isinstance(obj[3], dict)):
-            continue
-
-        files = obj[3].get("files")
-        if not isinstance(files, list):
-            continue
-
-        for file_obj in files:
-            if not isinstance(file_obj, dict):
+        for payload in record_pattern.findall(decoded):
+            if '"files":[' not in payload:
                 continue
-            file_id = safe_int(file_obj.get("id"), -1)
-            if file_id < 0 or file_id in seen_ids:
+            try:
+                obj = json.loads(payload)
+            except json.JSONDecodeError:
                 continue
-            seen_ids.add(file_id)
-            out.append(file_obj)
+
+            if not (isinstance(obj, list) and len(obj) >= 4 and isinstance(obj[3], dict)):
+                continue
+
+            files = obj[3].get("files")
+            if not isinstance(files, list):
+                continue
+
+            for file_obj in files:
+                if not isinstance(file_obj, dict):
+                    continue
+                file_id = safe_int(file_obj.get("id"), -1)
+                if file_id < 0 or file_id in seen_ids:
+                    continue
+                seen_ids.add(file_id)
+                out.append(file_obj)
 
     return out
 
@@ -1583,61 +1583,7 @@ def build_project_catalog(
 # ============================================================================
 
 def compute_item_report_for_date(conn: sqlite3.Connection, snapshot_date: str) -> list[dict[str, Any]]:
-    cur = conn.cursor()
-    first_snapshot_date = cur.execute("SELECT MIN(snapshot_date) FROM snapshots").fetchone()[0]
-    is_initial_snapshot_day = (snapshot_date == first_snapshot_date)
-    cur.execute("""
-        SELECT
-            s.snapshot_date,
-            s.platform,
-            s.project_name,
-            s.project_platform_id,
-            s.item_id,
-            s.item_name,
-            s.version_label,
-            s.mod_version,
-            s.loader,
-            s.game_versions,
-            s.total_downloads,
-            (
-                SELECT s2.total_downloads
-                FROM snapshots s2
-                WHERE s2.platform = s.platform
-                  AND s2.item_id = s.item_id
-                  AND s2.snapshot_date < s.snapshot_date
-                ORDER BY s2.snapshot_date DESC
-                LIMIT 1
-            ) AS previous_total
-        FROM snapshots s
-        WHERE s.snapshot_date = ?
-        ORDER BY s.project_name, s.platform, s.item_name
-    """, (snapshot_date,))
-
-    rows = []
-    for r in cur.fetchall():
-        prev = r[11]
-        total = safe_int(r[10], 0)
-        prev_total = safe_int(prev, 0)
-        daily = None if is_initial_snapshot_day else (total - prev_total)
-
-        rows.append({
-            "snapshot_date": r[0],
-            "platform": r[1],
-            "project_name": r[2],
-            "project_platform_id": r[3],
-            "item_id": r[4],
-            "item_name": r[5],
-            "version_label": r[6],
-            "mod_version": r[7],
-            "loader": r[8],
-            "game_versions": r[9],
-            "total_downloads": total,
-            "previous_total": prev_total,
-            "daily_downloads": daily,
-            "loader_group": canonical_loader_group(r[8]),
-        })
-    return rows
-
+    return load_daily_item_rows(conn, snapshot_date)
 
 def load_latest_item_total_rows(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     cur = conn.cursor()
@@ -1685,6 +1631,12 @@ def load_latest_item_total_rows(conn: sqlite3.Connection) -> list[dict[str, Any]
 
 
 def load_all_daily_item_rows(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    return load_daily_item_rows(conn)
+
+
+def load_daily_item_rows(
+    conn: sqlite3.Connection, snapshot_date: Optional[str] = None
+) -> list[dict[str, Any]]:
     cur = conn.cursor()
     first_snapshot_date = cur.execute("SELECT MIN(snapshot_date) FROM snapshots").fetchone()[0]
     cur.execute("""
@@ -1708,17 +1660,29 @@ def load_all_daily_item_rows(conn: sqlite3.Connection) -> list[dict[str, Any]]:
                   AND s2.snapshot_date < s.snapshot_date
                 ORDER BY s2.snapshot_date DESC
                 LIMIT 1
-            ) AS previous_total
+            ) AS previous_total,
+            CASE WHEN s.platform = 'curseforge' THEN (
+                SELECT MAX(s2.snapshot_date)
+                FROM snapshots s2
+                WHERE s2.project_name = s.project_name
+                  AND s2.platform = s.platform
+                  AND s2.snapshot_date < s.snapshot_date
+            ) END AS previous_project_date,
+            date(s.snapshot_date, '-1 day') AS yesterday
         FROM snapshots s
+        WHERE """ + ("s.snapshot_date = ?" if snapshot_date is not None else "1") + """
         ORDER BY s.snapshot_date, s.project_name, s.platform, s.item_name
-    """)
+    """, (snapshot_date,) if snapshot_date is not None else ())
 
     rows = []
     for r in cur.fetchall():
         prev = r[11]
         total = safe_int(r[10], 0)
         prev_total = safe_int(prev, 0)
-        daily = None if (r[0] == first_snapshot_date) else (total - prev_total)
+        previous_project_date = r[12]
+        after_gap = previous_project_date is not None and previous_project_date < r[13]
+        change = total - prev_total
+        daily = None if r[0] == first_snapshot_date or after_gap else change
         rows.append({
             "snapshot_date": r[0],
             "platform": r[1],
@@ -1733,9 +1697,29 @@ def load_all_daily_item_rows(conn: sqlite3.Connection) -> list[dict[str, Any]]:
             "total_downloads": total,
             "previous_total": prev_total,
             "daily_downloads": daily,
+            "gap_previous_snapshot_date": previous_project_date if after_gap else None,
+            "gap_downloads": change if after_gap else None,
             "loader_group": canonical_loader_group(r[8]),
         })
     return rows
+
+
+def summarize_curseforge_gaps(item_rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    totals: dict[tuple[str, str, str], int] = defaultdict(int)
+    for row in item_rows:
+        previous_date = row["gap_previous_snapshot_date"]
+        if previous_date is not None:
+            totals[(row["project_name"], previous_date, row["snapshot_date"])] += row["gap_downloads"]
+
+    return [
+        {
+            "project_name": project,
+            "previous_snapshot_date": previous_date,
+            "recovery_date": recovery_date,
+            "gap_downloads": change,
+        }
+        for (project, previous_date, recovery_date), change in sorted(totals.items())
+    ]
 
 
 def aggregate_daily_project_totals(item_rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -2278,6 +2262,7 @@ def plot_line_chart(
     dpi: int,
     release_markers: Optional[dict[str, list[str]]] = None,
     moving_average_window_days: int = 7,
+    curseforge_gaps: Sequence[dict[str, Any]] = (),
 ) -> bool:
     if not records:
         return False
@@ -2316,15 +2301,23 @@ def plot_line_chart(
             parse_chart_date(r.get(x_key)) if use_date_axis else r[x_key]
             for r in series
         ]
-        ys = [r.get(y_key, 0) or 0 for r in series]
-        (line,) = plt.plot(xs, ys, marker="o", label=label, color=chart_series_color(label, series_index))
+        ys = [max(0, r.get(y_key, 0) or 0) for r in series]
+        line_xs, line_ys = xs, ys
+        if use_date_axis and label.lower() == "curseforge":
+            line_xs, line_ys = [], []
+            for index, (x, y) in enumerate(zip(xs, ys)):
+                if index and (x - xs[index - 1]).days > 1:
+                    line_xs.append(xs[index - 1] + dt.timedelta(days=1))
+                    line_ys.append(float("nan"))
+                line_xs.append(x)
+                line_ys.append(y)
+        (line,) = plt.plot(line_xs, line_ys, marker="o", label=label, color=chart_series_color(label, series_index))
         if moving_average_window_days > 1 and ys:
             avg_ys = moving_average([float(y) for y in ys], moving_average_window_days)
-            avg_points = [(x, y) for x, y in zip(xs, avg_ys) if y is not None]
-            avg_xs = [x for x, _ in avg_points]
-            avg_values = [y for _, y in avg_points]
+            avg_by_x = dict(zip(xs, avg_ys))
+            avg_values = [avg_by_x.get(x) for x in line_xs]
             plt.plot(
-                avg_xs,
+                line_xs,
                 avg_values,
                 color=line.get_color(),
                 linestyle="--",
@@ -2333,6 +2326,7 @@ def plot_line_chart(
                 label=f"{label} {moving_average_window_days}-day avg",
             )
 
+    plt.ylim(0, max(plt.ylim()[1], 1))
     if release_markers:
         x_values = sorted(
             {str(r.get(x_key, "")) for r in records if str(r.get(x_key, ""))},
@@ -2365,6 +2359,8 @@ def plot_line_chart(
                     clip_on=True,
                 )
 
+    if use_date_axis:
+        shade_curseforge_gaps(curseforge_gaps)
     plt.title(title)
     plt.xlabel("Date")
     plt.ylabel(y_key.replace("_", " ").title())
@@ -2398,10 +2394,11 @@ def plot_bar_chart(
 
     rows = sorted(records, key=lambda r: r[x_key])
     xs = [r[x_key] for r in rows]
-    ys = [safe_int(r.get(y_key, 0), 0) for r in rows]
+    ys = [max(0, safe_int(r.get(y_key, 0), 0)) for r in rows]
 
     plt.figure(figsize=(11, 6), dpi=dpi)
     plt.bar(xs, ys, color=CHART_SERIES_COLORS[0])
+    plt.ylim(0, max(plt.ylim()[1], 1))
     if release_markers:
         has_any_markers = any(release_markers.get(str(x)) for x in xs)
         if has_any_markers:
@@ -2449,6 +2446,7 @@ def plot_stacked_bar_chart(
     output_path: Path,
     dpi: int,
     release_markers: Optional[dict[str, list[str]]] = None,
+    curseforge_gaps: Sequence[dict[str, Any]] = (),
 ) -> bool:
     if not records:
         return False
@@ -2481,10 +2479,11 @@ def plot_stacked_bar_chart(
     plt.figure(figsize=(11, 6), dpi=dpi)
     bottoms = [0] * len(x_values)
     for series_index, series in enumerate(series_values):
-        ys = [values.get((x, series), 0) for x in x_values]
+        ys = [max(0, values.get((x, series), 0)) for x in x_values]
         plt.bar(x_plot_values, ys, bottom=bottoms, label=series, color=chart_series_color(series, series_index))
         bottoms = [bottom + y for bottom, y in zip(bottoms, ys)]
 
+    plt.ylim(0, max(plt.ylim()[1], 1))
     if release_markers:
         has_any_markers = any(release_markers.get(str(x)) for x in x_values)
         if has_any_markers:
@@ -2513,6 +2512,8 @@ def plot_stacked_bar_chart(
                     clip_on=True,
                 )
 
+    if use_date_axis:
+        shade_curseforge_gaps(curseforge_gaps)
     plt.title(title)
     plt.xlabel("Date")
     plt.ylabel(y_key.replace("_", " ").title())
@@ -2531,6 +2532,27 @@ def plot_stacked_bar_chart(
     return True
 
 
+def shade_curseforge_gaps(gaps: Sequence[dict[str, Any]]) -> None:
+    ranges = sorted(
+        (
+            mdates.date2num(dt.date.fromisoformat(gap["previous_snapshot_date"])) + 0.5,
+            mdates.date2num(dt.date.fromisoformat(gap["recovery_date"])) + 0.5,
+        )
+        for gap in gaps
+    )
+    merged: list[tuple[float, float]] = []
+    for start, end in ranges:
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        else:
+            merged.append((start, end))
+    for index, (start, end) in enumerate(merged):
+        plt.axvspan(
+            start, end, color="#f59e0b", alpha=0.18,
+            label="Partial data (CurseForge gap)" if index == 0 else None,
+        )
+
+
 def build_charts(
     output_dir: Path,
     daily_project_records: Sequence[dict[str, Any]],
@@ -2540,6 +2562,7 @@ def build_charts(
     configured_project_names: Sequence[str],
     release_tags: Sequence[dict[str, Any]],
     dpi: int,
+    curseforge_gaps: Sequence[dict[str, Any]] = (),
 ) -> list[Path]:
     chart_paths: list[Path] = []
 
@@ -2567,6 +2590,10 @@ def build_charts(
             output_path=path,
             dpi=dpi,
             release_markers=release_markers_for_project(project_name),
+            curseforge_gaps=[
+                gap for gap in curseforge_gaps
+                if project_name is None or gap["project_name"].strip().lower() == project_name
+            ],
         ):
             chart_paths.append(path)
 
@@ -2623,6 +2650,8 @@ def build_charts(
         register_project_display(name)
     for rec in daily_project_records:
         register_project_display(rec.get("project_name"))
+    for gap in curseforge_gaps:
+        register_project_display(gap["project_name"])
 
     def display_project_name(value: Any) -> str:
         display = str(value or "").strip()
@@ -2683,9 +2712,15 @@ def build_charts(
 
     by_total_cumulative: list[dict[str, Any]] = []
     running_by_project = {project_name: 0 for project_name in project_series}
-    for snapshot_date in all_dates:
+    gap_downloads: dict[tuple[str, str], int] = defaultdict(int)
+    for gap in curseforge_gaps:
+        project = display_project_name(gap["project_name"])
+        gap_downloads[(gap["recovery_date"], project)] += gap["gap_downloads"]
+    cumulative_dates = sorted(set(all_dates) | {date for date, _ in gap_downloads})
+    for snapshot_date in cumulative_dates:
         for project_name in project_series:
             running_by_project[project_name] += by_project_daily_map.get((snapshot_date, project_name), 0)
+            running_by_project[project_name] += gap_downloads.get((snapshot_date, project_name), 0)
             by_total_cumulative.append({
                 "snapshot_date": snapshot_date,
                 "cumulative_downloads": running_by_project[project_name],
@@ -2704,6 +2739,7 @@ def build_charts(
         output_path=output_dir / "charts" / "total_daily_downloads_stacked_bar.png",
         dpi=dpi,
         release_markers=release_markers_for_project(None),
+        curseforge_gaps=curseforge_gaps,
     ):
         chart_paths.append(output_dir / "charts" / "total_daily_downloads_stacked_bar.png")
 
@@ -2876,8 +2912,15 @@ def build_charts(
             path=project_dir / "total_daily_downloads.png",
             project_name=project_name,
         )
+        project_cumulative_inputs = dict(project_total_map)
+        for (date, project), change in gap_downloads.items():
+            if project.strip().lower() == project_name:
+                project_cumulative_inputs[date] = project_cumulative_inputs.get(date, 0) + change
         project_total_cumulative = cumulative_records(
-            project_total_rows,
+            [
+                {"snapshot_date": date, "daily_downloads": change}
+                for date, change in project_cumulative_inputs.items()
+            ],
             x_key="snapshot_date",
             y_key="daily_downloads",
             out_key="cumulative_downloads",
@@ -3318,6 +3361,7 @@ def build_analytics(conn: sqlite3.Connection, config: dict[str, Any]) -> dict[st
 
     item_rows_today = compute_item_report_for_date(conn, today)
     item_rows_all = load_all_daily_item_rows(conn)
+    curseforge_gaps = summarize_curseforge_gaps(item_rows_all)
 
     daily_project = aggregate_daily_project_totals(item_rows_all)
     daily_project = add_rolling_average(
@@ -3364,7 +3408,12 @@ def build_analytics(conn: sqlite3.Connection, config: dict[str, Any]) -> dict[st
         min_multiplier=float(config.get("spike_min_multiplier", 2.0)),
         min_absolute_increase=int(config.get("spike_min_absolute_increase", 10)),
     )
-    upsert_spikes(conn, spikes)
+    with conn:
+        conn.executemany(
+            "DELETE FROM spikes WHERE platform = 'curseforge' AND project_name = ? AND snapshot_date = ?",
+            [(gap["project_name"], gap["recovery_date"]) for gap in curseforge_gaps],
+        )
+        upsert_spikes(conn, spikes)
     persisted_spikes = load_persisted_spikes(conn)
 
     latest_loader_breakdown = summarize_latest_loader_breakdown(item_rows_today)
@@ -3410,6 +3459,7 @@ def build_analytics(conn: sqlite3.Connection, config: dict[str, Any]) -> dict[st
         "project_catalog": project_catalog,
         "today_item_rows_count": len(item_rows_today),
         "spike_count": len(persisted_spikes),
+        "curseforge_gaps": curseforge_gaps,
         "latest_platform_totals": latest_platform_totals,
         "latest_loader_totals": latest_loader_totals,
         "latest_mc_totals": latest_mc_totals,
@@ -3431,6 +3481,7 @@ def build_analytics(conn: sqlite3.Connection, config: dict[str, Any]) -> dict[st
         configured_project_names=[str(p.get("name", "")) for p in config.get("projects", [])],
         release_tags=tags,
         dpi=int(config.get("chart_dpi", 140)),
+        curseforge_gaps=curseforge_gaps,
     )
     copy_static_dashboard_assets(output_dir)
 

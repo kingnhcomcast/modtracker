@@ -13,6 +13,9 @@ Python packages used by this project:
 - `matplotlib`
 - `requests`
 - `beautifulsoup4`
+- `playwright` (optional browser fallback for CurseForge)
+
+CurseForge's public website can return Cloudflare 403 responses to scripts even when the same URL works in a browser. For reliable CurseForge data, set a CurseForge API key in the `CURSEFORGE_API_KEY` environment variable. Without a key, the tracker can try a Playwright browser fallback, but CurseForge can still block automated browsers.
 
 ## 1) Install Python
 
@@ -68,12 +71,34 @@ source .venv/bin/activate
 pip install cloudscraper matplotlib requests beautifulsoup4
 ```
 
+Optional CurseForge browser fallback:
+
+```bash
+pip install playwright
+python -m playwright install chromium
+```
+
 ## 5) Run the tracker
 
 From the project root:
 
 ```bash
 python mod_download_tracker.py
+```
+
+If tracking CurseForge, set your API key before running:
+
+```powershell
+$env:CURSEFORGE_API_KEY = "your-api-key"
+python mod_download_tracker.py
+```
+
+For the GitHub Actions schedule, add the same value as a repository secret named `CURSEFORGE_API_KEY`.
+
+Without an API key, the tracker falls back to a Chromium browser when the HTTP scrape gets a 403. To run that browser visibly on your local machine, add this to `tracker_config.json`:
+
+```json
+"curseforge_browser_headless": false
 ```
 
 On macOS/Linux, if `python` is not available:

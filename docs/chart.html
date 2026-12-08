@@ -243,7 +243,7 @@
     return table;
   }
 
-  function transformRows(rows, chart) {
+  function transformRows(rows, chart, curseforgeGaps = []) {
     if (chart === 'platform') {
       return sortByDateThen(
         groupRows(rows, (r) => `${r.snapshot_date}|${r.platform}`, (r) => ({
@@ -304,13 +304,17 @@
     if (chart === 'totalDaily' || chart === 'totalDailyStackedBar') return totalsByProject;
 
     if (chart === 'totalDailyBar') {
-      const dates = Array.from(new Set(totalsByProject.map((r) => String(r.snapshot_date || '')).filter(Boolean)))
-        .sort((a, b) => a.localeCompare(b));
-      const projectNames = Array.from(new Set(totalsByProject.map((r) => String(r.project_name || 'unknown'))))
-        .sort((a, b) => a.localeCompare(b));
+      const contributions = totalsByProject.concat(curseforgeGaps.map((gap) => ({
+        snapshot_date: gap.recovery_date,
+        project_name: gap.project_name,
+        daily_downloads: gap.gap_downloads,
+      })));
+      const dates = Array.from(new Set(contributions.map((r) => r.snapshot_date))).sort();
+      const projectNames = Array.from(new Set(contributions.map((r) => r.project_name))).sort();
       const dailyByDateProject = new Map();
-      totalsByProject.forEach((r) => {
-        dailyByDateProject.set(`${r.snapshot_date}|${r.project_name}`, toInt(r.daily_downloads));
+      contributions.forEach((r) => {
+        const key = `${r.snapshot_date}|${r.project_name}`;
+        dailyByDateProject.set(key, (dailyByDateProject.get(key) || 0) + toInt(r.daily_downloads));
       });
 
       const runningByProject = new Map(projectNames.map((name) => [name, 0]));
@@ -487,11 +491,19 @@
       const projectKey = String(project).trim().toLowerCase();
       rows = rows.filter((r) => String(r.project_name || '').trim().toLowerCase() === projectKey);
     }
-    const transformed = transformRows(rows, chart);
+    const curseforgeGaps = (summary.curseforge_gaps || []).filter((gap) =>
+      !project || gap.project_name.trim().toLowerCase() === project.trim().toLowerCase()
+    );
+    const transformed = transformRows(rows, chart, curseforgeGaps);
     const releaseCtx = buildReleaseTagContext(summary, project);
 
     const wrap = document.getElementById('table-wrap');
     wrap.textContent = '';
+    for (const gap of curseforgeGaps) {
+      const note = document.createElement('p');
+      note.textContent = `${gap.project_name} had partial daily data after ${gap.previous_snapshot_date} through ${gap.recovery_date}. CurseForge recorded a net change of ${Number(gap.gap_downloads).toLocaleString()} downloads over that period.`;
+      wrap.appendChild(note);
+    }
     renderReleaseLegend(wrap, releaseCtx);
     const pivoted = buildPivotTableData(chart, transformed);
     wrap.appendChild(buildTable(pivoted.columns, pivoted.rows, {
