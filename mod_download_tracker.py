@@ -685,16 +685,22 @@ def fetch_modrinth_versions(
             retries=retries,
         )
     except RequestFailedError as exc:
+        status = f"HTTP {exc.status_code}" if exc.status_code is not None else "request failed"
         if exc.status_code == 404:
             warn(
                 "Skipping Modrinth data for "
                 f"{project_name} ({project_id_or_slug}): project is not available via the Modrinth API."
             )
-            return []
-        raise
+        else:
+            warn(f"Skipping Modrinth data for {project_name} ({project_id_or_slug}): {status}.")
+        return []
+    except json.JSONDecodeError:
+        warn(f"Skipping Modrinth data for {project_name} ({project_id_or_slug}): invalid JSON.")
+        return []
 
     if not isinstance(payload, list):
-        raise RuntimeError(f"Unexpected Modrinth response for {project_id_or_slug}")
+        warn(f"Skipping Modrinth data for {project_name} ({project_id_or_slug}): unexpected response.")
+        return []
 
     rows: list[SnapshotRow] = []
 
@@ -964,8 +970,9 @@ def fetch_curseforge_files_by_api(
                 timeout=timeout,
                 retries=retries,
             )
-        except RequestFailedError as exc:
-            status_text = f"HTTP {exc.status_code}" if exc.status_code is not None else "request failed"
+        except (RequestFailedError, json.JSONDecodeError) as exc:
+            status_code = getattr(exc, "status_code", None)
+            status_text = f"HTTP {status_code}" if status_code is not None else type(exc).__name__
             warn(
                 "CurseForge API files lookup failed for "
                 f"{project_name} ({project_slug}) at index {index} ({status_text})."
@@ -1237,6 +1244,13 @@ def scrape_curseforge_file_rows_from_html(html: str, project_slug: str) -> list[
     return deduped
 
 
+def curseforge_files_page_is_empty(html: str) -> bool:
+    if "no-results" not in html:
+        return False
+    heading = BeautifulSoup(html, "html.parser").select_one(".tab-content .no-results h2")
+    return heading is not None and heading.get_text(strip=True) == "No Results"
+
+
 def fetch_curseforge_html_by_browser(
     *,
     page_url: str,
@@ -1297,9 +1311,9 @@ def fetch_curseforge_html_by_browser(
                 deadline = time.monotonic() + max(timeout, 1)
                 html = page.content()
                 while time.monotonic() < deadline:
-                    lower_html = html.lower()
-                    if "just a moment" not in lower_html and (
-                        "_next_f.push" in html or "/minecraft/mc-mods/" in lower_html
+                    if (
+                        scrape_curseforge_file_rows_from_html(html, project_slug)
+                        or curseforge_files_page_is_empty(html)
                     ):
                         break
                     try:
@@ -1349,54 +1363,65 @@ def fetch_curseforge_files_by_scrape(
     while True:
         page_params = {"page": page, "pageSize": page_size, "showAlphaFiles": "hide"}
         page_url = format_request_url(files_url, page_params)
-        try:
-            html = request_text(
-                session,
-                files_url,
-                params=page_params,
-                timeout=timeout,
-                retries=retries,
-            )
-        except RequestFailedError as exc:
-            status_text = f"HTTP {exc.status_code}" if exc.status_code is not None else "request failed"
-            if browser_fallback and exc.status_code == 403:
-                html = fetch_curseforge_html_by_browser(
-                    page_url=page_url,
-                    project_name=project_name,
-                    project_slug=project_slug,
-                    timeout=browser_timeout,
-                    user_data_dir=browser_user_data_dir,
-                    headless=browser_headless,
+        parsed_rows = []
+        page_is_empty = False
+        direct_status = ""
+        browser_status = ""
+        request_failed = False
+        try_browser = False
+        retry_delays = (0, 1, 2) if page == 1 else (0,)
+        for attempt, delay in enumerate(retry_delays, start=1):
+            if delay:
+                time.sleep(delay)
+            try:
+                html = request_text(
+                    session,
+                    files_url,
+                    params=page_params,
+                    timeout=timeout,
+                    retries=retries,
                 )
-                if html is not None:
-                    pass
-                else:
-                    warn(
-                        "Skipping CurseForge data for "
-                        f"{project_name} ({project_slug}): browser fallback did not load files page {page}. "
-                        f"Tried URL: {page_url}"
-                    )
-                    return []
-            else:
-                extra = (
-                    " CurseForge returned Cloudflare's browser challenge; set CURSEFORGE_API_KEY "
-                    "or install/configure the browser fallback."
-                    if exc.status_code == 403 else ""
-                )
-                warn(
-                    "Skipping CurseForge data for "
-                    f"{project_name} ({project_slug}): files page {page} failed to load ({status_text}). "
-                    f"Tried URL: {exc.url or page_url}.{extra}"
-                )
-                return []
+            except RequestFailedError as exc:
+                status = f"HTTP {exc.status_code}" if exc.status_code is not None else "request failed"
+                direct_status = f"direct fetch {attempt}: {status}"
+                request_failed = True
+                try_browser = browser_fallback and exc.status_code == 403
+                break
 
-        parsed_rows = scrape_curseforge_file_rows_from_html(html, project_slug)
+            parsed_rows = scrape_curseforge_file_rows_from_html(html, project_slug)
+            if parsed_rows:
+                break
+            page_is_empty = curseforge_files_page_is_empty(html)
+            if page_is_empty:
+                break
+            direct_status = f"{attempt} direct fetch(es) returned no parseable file rows"
+        else:
+            try_browser = browser_fallback and page == 1
+
+        if not parsed_rows and not page_is_empty and try_browser:
+            html = fetch_curseforge_html_by_browser(
+                page_url=page_url,
+                project_name=project_name,
+                project_slug=project_slug,
+                timeout=browser_timeout,
+                user_data_dir=browser_user_data_dir,
+                headless=browser_headless,
+            )
+            if html is None:
+                browser_status = ", browser fallback did not load the page"
+            else:
+                parsed_rows = scrape_curseforge_file_rows_from_html(html, project_slug)
+                page_is_empty = not parsed_rows and curseforge_files_page_is_empty(html)
+                browser_status = ", browser fallback returned no parseable file rows"
+
         if not parsed_rows:
-            if page == 1:
+            if not page_is_empty and (page == 1 or request_failed):
                 warn(
-                    "No CurseForge file rows found for "
-                    f"{project_name} ({project_slug}) on files page {page}. Tried URL: {page_url}"
+                    f"No CurseForge file rows found for {project_name} ({project_slug}) "
+                    f"on files page {page} ({direct_status}{browser_status}). Tried URL: {page_url}"
                 )
+            if request_failed and not page_is_empty:
+                return []
             break
 
         new_count = 0
@@ -3323,7 +3348,7 @@ def run_fetch(conn: sqlite3.Connection, config: dict[str, Any]) -> list[Snapshot
                         timeout=timeout,
                         retries=retries,
                     )
-                if curseforge_rows is None:
+                if not curseforge_rows:
                     curseforge_rows = fetch_curseforge_files_by_scrape(
                         session,
                         project_name=project_name,
@@ -3348,8 +3373,14 @@ def run_fetch(conn: sqlite3.Connection, config: dict[str, Any]) -> list[Snapshot
     for row in rows:
         fetch_counts[(row.project_name, row.platform)] += 1
     config["_fetch_counts"] = [
-        {"project_name": project_name, "platform": platform, "rows_fetched": count}
-        for (project_name, platform), count in sorted(fetch_counts.items())
+        {
+            "project_name": project["name"],
+            "platform": platform,
+            "rows_fetched": fetch_counts[(project["name"], platform)],
+        }
+        for project in projects
+        for platform, enabled in (("modrinth", enable_modrinth), ("curseforge", enable_curseforge))
+        if enabled and project.get(platform)
     ]
     upsert_snapshots(conn, rows)
     return rows
@@ -3458,6 +3489,7 @@ def build_analytics(conn: sqlite3.Connection, config: dict[str, Any]) -> dict[st
         "projects": [p["name"] for p in config["projects"]],
         "project_catalog": project_catalog,
         "today_item_rows_count": len(item_rows_today),
+        "fetch_counts": config.get("_fetch_counts"),
         "spike_count": len(persisted_spikes),
         "curseforge_gaps": curseforge_gaps,
         "latest_platform_totals": latest_platform_totals,

@@ -31,6 +31,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Run tracker
+        shell: bash
         env:
           CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
         run: |
@@ -68,4 +69,22 @@ jobs:
 
           echo "Push failed after retries."
           exit 1
-          
+
+      - name: Validate project and platform captures
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          summary = json.loads(Path("tracker_output/summary.json").read_text(encoding="utf-8"))
+          counts = summary.get("fetch_counts")
+          if not isinstance(counts, list):
+              raise SystemExit("Tracker summary is missing this run's fetch counts.")
+
+          missing = [entry for entry in counts if entry["rows_fetched"] == 0]
+          if missing:
+              print("Available data was published. No fresh file rows were captured for:")
+              for entry in missing:
+                  print(f"- {entry['project_name']} ({entry['platform']})")
+              raise SystemExit(1)
+          PY
