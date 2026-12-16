@@ -361,6 +361,7 @@ snapshot_date,project_name,platform,daily_downloads,rolling_avg_7d,release_tags
 2026-12-11,CinderStride,modrinth,5,9.285714285714286,
 2026-12-12,CinderStride,modrinth,6,9.571428571428571,
 2026-12-13,CinderStride,modrinth,7,8.285714285714286,
+2026-12-14,CinderStride,modrinth,3,7.714285714285714,
 2026-04-17,Dirigo,curseforge,51,,
 2026-04-18,Dirigo,curseforge,12,51.0,
 2026-04-19,Dirigo,curseforge,4,31.5,
@@ -723,6 +724,7 @@ snapshot_date,project_name,platform,daily_downloads,rolling_avg_7d,release_tags
 2026-12-11,Dirigo,modrinth,11,103.14285714285714,
 2026-12-12,Dirigo,modrinth,15,103.42857142857143,
 2026-12-13,Dirigo,modrinth,181,94.57142857142857,
+2026-12-14,Dirigo,modrinth,109,89.42857142857143,
 2026-04-11,HearthGuard,curseforge,96,,
 2026-04-12,HearthGuard,curseforge,52,96.0,
 2026-04-13,HearthGuard,curseforge,51,74.0,
@@ -1112,6 +1114,7 @@ snapshot_date,project_name,platform,daily_downloads,rolling_avg_7d,release_tags
 2026-12-11,HearthGuard,modrinth,10,13.857142857142858,
 2026-12-12,HearthGuard,modrinth,13,14.714285714285714,
 2026-12-13,HearthGuard,modrinth,11,14.714285714285714,
+2026-12-14,HearthGuard,modrinth,4,11.0,
 2026-05-15,Smart Feeding Troughs,curseforge,101,,1.0.0 (CF)
 2026-05-16,Smart Feeding Troughs,curseforge,56,101.0,
 2026-05-17,Smart Feeding Troughs,curseforge,97,78.5,1.0.0 (MR)
@@ -1431,6 +1434,7 @@ snapshot_date,project_name,platform,daily_downloads,rolling_avg_7d,release_tags
 2026-12-11,Smart Feeding Troughs,modrinth,15,100.57142857142857,
 2026-12-12,Smart Feeding Troughs,modrinth,21,101.0,
 2026-12-13,Smart Feeding Troughs,modrinth,177,93.57142857142857,
+2026-12-14,Smart Feeding Troughs,modrinth,102,87.57142857142857,
 2026-03-27,hearthguard,curseforge,69,,1.0.1
 2026-03-28,hearthguard,curseforge,60,69.0,
 2026-03-29,hearthguard,curseforge,41,64.5,
