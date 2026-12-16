@@ -1,7 +1,7 @@
 {
-  "generated_et_date": "2026-12-14",
-  "generated_est_date": "2026-12-14",
-  "snapshot_date": "2026-12-14",
+  "generated_et_date": "2026-12-15",
+  "generated_est_date": "2026-12-15",
+  "snapshot_date": "2026-12-15",
   "projects": [
     "HearthGuard",
     "CinderStride",
@@ -149,31 +149,31 @@
   "latest_platform_totals": [
     {
       "platform": "modrinth",
-      "total_downloads": 19746
+      "total_downloads": 19762
     }
   ],
   "latest_loader_totals": [
     {
       "loader_group": "fabric",
-      "total_downloads": 8307
+      "total_downloads": 8314
     },
     {
       "loader_group": "neoforge",
-      "total_downloads": 11439
+      "total_downloads": 11448
     }
   ],
   "latest_mc_totals": [
     {
       "mc_version": "1.21.1",
-      "total_downloads": 12192
+      "total_downloads": 12204
     },
     {
       "mc_version": "26.1.2",
-      "total_downloads": 4459
+      "total_downloads": 4460
     },
     {
       "mc_version": "1.21.11",
-      "total_downloads": 2793
+      "total_downloads": 2796
     },
     {
       "mc_version": "26.1",
@@ -187,19 +187,19 @@
   "latest_mod_totals": [
     {
       "mod_version": "1.3.0",
-      "total_downloads": 6625
+      "total_downloads": 6628
     },
     {
       "mod_version": "1.2.0",
-      "total_downloads": 6046
+      "total_downloads": 6050
     },
     {
       "mod_version": "1.1.1",
-      "total_downloads": 3028
+      "total_downloads": 3034
     },
     {
       "mod_version": "1.1.0",
-      "total_downloads": 2587
+      "total_downloads": 2590
     },
     {
       "mod_version": "1.0.0",
@@ -221,27 +221,27 @@
   "latest_platform_breakdown": [
     {
       "platform": "modrinth",
-      "daily_downloads": 218
+      "daily_downloads": 16
     }
   ],
   "latest_loader_breakdown": [
     {
       "loader_group": "fabric",
-      "daily_downloads": 27
+      "daily_downloads": 7
     },
     {
       "loader_group": "neoforge",
-      "daily_downloads": 191
+      "daily_downloads": 9
     }
   ],
   "latest_mc_breakdown": [
     {
       "mc_version": "1.21.1",
-      "daily_downloads": 201
+      "daily_downloads": 12
     },
     {
       "mc_version": "1.21.11",
-      "daily_downloads": 12
+      "daily_downloads": 3
     },
     {
       "mc_version": "26.1",
@@ -253,13 +253,13 @@
     },
     {
       "mc_version": "26.1.2",
-      "daily_downloads": 5
+      "daily_downloads": 1
     }
   ],
   "latest_mod_breakdown": [
     {
       "mod_version": "1.0.0",
-      "daily_downloads": 5
+      "daily_downloads": 0
     },
     {
       "mod_version": "1.0.1",
@@ -275,19 +275,19 @@
     },
     {
       "mod_version": "1.1.0",
-      "daily_downloads": 8
+      "daily_downloads": 3
     },
     {
       "mod_version": "1.1.1",
-      "daily_downloads": 4
+      "daily_downloads": 6
     },
     {
       "mod_version": "1.2.0",
-      "daily_downloads": 99
+      "daily_downloads": 4
     },
     {
       "mod_version": "1.3.0",
-      "daily_downloads": 102
+      "daily_downloads": 3
     }
   ],
   "release_tags": [
