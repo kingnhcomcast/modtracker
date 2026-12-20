@@ -502,6 +502,7 @@ snapshot_date,project_name,platform,loader_group,daily_downloads,rolling_avg_7d
 2026-12-16,CinderStride,modrinth,fabric,9,3.857142857142857
 2026-12-17,CinderStride,modrinth,fabric,4,4.714285714285714
 2026-12-18,CinderStride,modrinth,fabric,0,4.0
+2026-12-19,CinderStride,modrinth,fabric,1,3.4285714285714284
 2026-05-02,CinderStride,modrinth,neoforge,12,
 2026-05-03,CinderStride,modrinth,neoforge,1,12.0
 2026-05-04,CinderStride,modrinth,neoforge,3,6.5
@@ -733,6 +734,7 @@ snapshot_date,project_name,platform,loader_group,daily_downloads,rolling_avg_7d
 2026-12-16,CinderStride,modrinth,neoforge,9,2.142857142857143
 2026-12-17,CinderStride,modrinth,neoforge,5,3.4285714285714284
 2026-12-18,CinderStride,modrinth,neoforge,0,3.0
+2026-12-19,CinderStride,modrinth,neoforge,0,2.857142857142857
 2026-04-17,Dirigo,curseforge,fabric,27,
 2026-04-18,Dirigo,curseforge,fabric,5,27.0
 2026-04-19,Dirigo,curseforge,fabric,1,16.0
@@ -1236,6 +1238,7 @@ snapshot_date,project_name,platform,loader_group,daily_downloads,rolling_avg_7d
 2026-12-16,Dirigo,modrinth,fabric,19,9.428571428571429
 2026-12-17,Dirigo,modrinth,fabric,12,10.714285714285714
 2026-12-18,Dirigo,modrinth,fabric,2,11.0
+2026-12-19,Dirigo,modrinth,fabric,15,10.285714285714286
 2026-05-02,Dirigo,modrinth,neoforge,15,
 2026-05-03,Dirigo,modrinth,neoforge,2,15.0
 2026-05-04,Dirigo,modrinth,neoforge,0,8.5
@@ -1467,6 +1470,7 @@ snapshot_date,project_name,platform,loader_group,daily_downloads,rolling_avg_7d
 2026-12-16,Dirigo,modrinth,neoforge,61,41.714285714285715
 2026-12-17,Dirigo,modrinth,neoforge,38,49.0
 2026-12-18,Dirigo,modrinth,neoforge,3,53.42857142857143
+2026-12-19,Dirigo,modrinth,neoforge,8,53.285714285714285
 2026-04-11,HearthGuard,curseforge,fabric,55,
 2026-04-12,HearthGuard,curseforge,fabric,41,55.0
 2026-04-13,HearthGuard,curseforge,fabric,42,48.0
@@ -2003,6 +2007,7 @@ snapshot_date,project_name,platform,loader_group,daily_downloads,rolling_avg_7d
 2026-12-16,HearthGuard,modrinth,fabric,18,5.857142857142857
 2026-12-17,HearthGuard,modrinth,fabric,1,6.428571428571429
 2026-12-18,HearthGuard,modrinth,fabric,1,5.714285714285714
+2026-12-19,HearthGuard,modrinth,fabric,2,5.285714285714286
 2026-04-11,HearthGuard,modrinth,neoforge,10,
 2026-04-12,HearthGuard,modrinth,neoforge,1,10.0
 2026-04-13,HearthGuard,modrinth,neoforge,7,5.5
@@ -2255,6 +2260,7 @@ snapshot_date,project_name,platform,loader_group,daily_downloads,rolling_avg_7d
 2026-12-16,HearthGuard,modrinth,neoforge,24,5.428571428571429
 2026-12-17,HearthGuard,modrinth,neoforge,1,7.571428571428571
 2026-12-18,HearthGuard,modrinth,neoforge,4,6.714285714285714
+2026-12-19,HearthGuard,modrinth,neoforge,8,6.428571428571429
 2026-05-15,Smart Feeding Troughs,curseforge,fabric,59,
 2026-05-16,Smart Feeding Troughs,curseforge,fabric,35,59.0
 2026-05-17,Smart Feeding Troughs,curseforge,fabric,52,47.0
@@ -2687,6 +2693,7 @@ snapshot_date,project_name,platform,loader_group,daily_downloads,rolling_avg_7d
 2026-12-16,Smart Feeding Troughs,modrinth,fabric,14,7.857142857142857
 2026-12-17,Smart Feeding Troughs,modrinth,fabric,8,8.142857142857142
 2026-12-18,Smart Feeding Troughs,modrinth,fabric,1,9.0
+2026-12-19,Smart Feeding Troughs,modrinth,fabric,7,8.142857142857142
 2026-05-17,Smart Feeding Troughs,modrinth,neoforge,7,
 2026-05-18,Smart Feeding Troughs,modrinth,neoforge,1,7.0
 2026-05-19,Smart Feeding Troughs,modrinth,neoforge,5,4.0
@@ -2903,6 +2910,7 @@ snapshot_date,project_name,platform,loader_group,daily_downloads,rolling_avg_7d
 2026-12-16,Smart Feeding Troughs,modrinth,neoforge,65,42.57142857142857
 2026-12-17,Smart Feeding Troughs,modrinth,neoforge,38,50.42857142857143
 2026-12-18,Smart Feeding Troughs,modrinth,neoforge,6,54.57142857142857
+2026-12-19,Smart Feeding Troughs,modrinth,neoforge,7,54.285714285714285
 2026-03-27,hearthguard,curseforge,fabric,51,
 2026-03-28,hearthguard,curseforge,fabric,37,51.0
 2026-03-29,hearthguard,curseforge,fabric,30,44.0
