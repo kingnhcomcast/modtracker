@@ -1,7 +1,7 @@
 {
-  "generated_et_date": "2026-12-21",
-  "generated_est_date": "2026-12-21",
-  "snapshot_date": "2026-12-21",
+  "generated_et_date": "2026-12-22",
+  "generated_est_date": "2026-12-22",
+  "snapshot_date": "2026-12-22",
   "projects": [
     "HearthGuard",
     "CinderStride",
@@ -46,7 +46,7 @@
       "icon_url": "https://cdn.modrinth.com/data/4dEFIhvD/67b0d5543befd687a16e2b6673e8077657d93c6e_96.webp"
     }
   ],
-  "today_item_rows_count": 89,
+  "today_item_rows_count": 149,
   "fetch_counts": [
     {
       "project_name": "HearthGuard",
@@ -66,7 +66,7 @@
     {
       "project_name": "CinderStride",
       "platform": "curseforge",
-      "rows_fetched": 0
+      "rows_fetched": 12
     },
     {
       "project_name": "Dirigo",
@@ -76,7 +76,7 @@
     {
       "project_name": "Dirigo",
       "platform": "curseforge",
-      "rows_fetched": 0
+      "rows_fetched": 24
     },
     {
       "project_name": "Smart Feeding Troughs",
@@ -86,7 +86,7 @@
     {
       "project_name": "Smart Feeding Troughs",
       "platform": "curseforge",
-      "rows_fetched": 0
+      "rows_fetched": 24
     }
   ],
   "spike_count": 118,
@@ -110,6 +110,12 @@
       "gap_downloads": 31
     },
     {
+      "project_name": "CinderStride",
+      "previous_snapshot_date": "2026-12-13",
+      "recovery_date": "2026-12-22",
+      "gap_downloads": 51
+    },
+    {
       "project_name": "Dirigo",
       "previous_snapshot_date": "2026-08-30",
       "recovery_date": "2026-12-08",
@@ -128,6 +134,12 @@
       "gap_downloads": 110
     },
     {
+      "project_name": "Dirigo",
+      "previous_snapshot_date": "2026-12-13",
+      "recovery_date": "2026-12-22",
+      "gap_downloads": 184
+    },
+    {
       "project_name": "Smart Feeding Troughs",
       "previous_snapshot_date": "2026-08-30",
       "recovery_date": "2026-12-08",
@@ -144,40 +156,50 @@
       "previous_snapshot_date": "2026-12-10",
       "recovery_date": "2026-12-13",
       "gap_downloads": 74
+    },
+    {
+      "project_name": "Smart Feeding Troughs",
+      "previous_snapshot_date": "2026-12-13",
+      "recovery_date": "2026-12-22",
+      "gap_downloads": 154
     }
   ],
   "latest_platform_totals": [
     {
+      "platform": "curseforge",
+      "total_downloads": 15321
+    },
+    {
       "platform": "modrinth",
-      "total_downloads": 20229
+      "total_downloads": 20260
     }
   ],
   "latest_loader_totals": [
     {
       "loader_group": "fabric",
-      "total_downloads": 8444
+      "total_downloads": 15859
     },
     {
       "loader_group": "neoforge",
-      "total_downloads": 11785
+      "total_downloads": 19722
     }
   ],
   "latest_mc_totals": [
     {
       "mc_version": "1.21.1",
-      "total_downloads": 12533
+      "total_downloads": 18375
     },
     {
       "mc_version": "26.1.2",
-      "total_downloads": 4515
+      "total_downloads": 11330
     },
     {
       "mc_version": "1.21.11",
-      "total_downloads": 2871
+      "total_downloads": 5357
     },
     {
       "mc_version": "26.1",
-      "total_downloads": 171
+      "total_downloads": 380
     },
     {
       "mc_version": "26.1.1",
@@ -187,23 +209,23 @@
   "latest_mod_totals": [
     {
       "mod_version": "1.3.0",
-      "total_downloads": 6782
+      "total_downloads": 13001
     },
     {
       "mod_version": "1.2.0",
-      "total_downloads": 6206
-    },
-    {
-      "mod_version": "1.1.1",
-      "total_downloads": 3096
+      "total_downloads": 11256
     },
     {
       "mod_version": "1.1.0",
-      "total_downloads": 2642
+      "total_downloads": 5220
+    },
+    {
+      "mod_version": "1.1.1",
+      "total_downloads": 3501
     },
     {
       "mod_version": "1.0.0",
-      "total_downloads": 622
+      "total_downloads": 1722
     },
     {
       "mod_version": "1.0.3",
@@ -221,31 +243,31 @@
   "latest_platform_breakdown": [
     {
       "platform": "modrinth",
-      "daily_downloads": 28
+      "daily_downloads": 31
     }
   ],
   "latest_loader_breakdown": [
     {
       "loader_group": "fabric",
-      "daily_downloads": 8
+      "daily_downloads": 9
     },
     {
       "loader_group": "neoforge",
-      "daily_downloads": 20
+      "daily_downloads": 22
     }
   ],
   "latest_mc_breakdown": [
     {
       "mc_version": "1.21.1",
-      "daily_downloads": 15
+      "daily_downloads": 20
     },
     {
       "mc_version": "1.21.11",
-      "daily_downloads": 6
+      "daily_downloads": 3
     },
     {
       "mc_version": "26.1",
-      "daily_downloads": 0
+      "daily_downloads": 1
     },
     {
       "mc_version": "26.1.1",
@@ -259,7 +281,7 @@
   "latest_mod_breakdown": [
     {
       "mod_version": "1.0.0",
-      "daily_downloads": 2
+      "daily_downloads": 1
     },
     {
       "mod_version": "1.0.1",
@@ -275,19 +297,19 @@
     },
     {
       "mod_version": "1.1.0",
-      "daily_downloads": 2
+      "daily_downloads": 7
     },
     {
       "mod_version": "1.1.1",
-      "daily_downloads": 6
+      "daily_downloads": 14
     },
     {
       "mod_version": "1.2.0",
-      "daily_downloads": 10
+      "daily_downloads": 7
     },
     {
       "mod_version": "1.3.0",
-      "daily_downloads": 8
+      "daily_downloads": 2
     }
   ],
   "release_tags": [
