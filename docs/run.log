@@ -7,22 +7,22 @@ Today daily platform breakdown
 ------------------------------
 platform  HearthGuard  CinderStride  Dirigo  Smart Feeding Troughs
 --------  -----------  ------------  ------  ---------------------
-modrinth  5            18            385     380                  
+modrinth  5            1             32      39                   
 
 Today daily loader breakdown
 ----------------------------
 loader_group  HearthGuard  CinderStride  Dirigo  Smart Feeding Troughs
 ------------  -----------  ------------  ------  ---------------------
-neoforge      4            11            365     364                  
-fabric        1            7             20      16                   
+neoforge      4            1             24      29                   
+fabric        1            0             8       10                   
 
 Today daily Minecraft version breakdown
 ---------------------------------------
 mc_version  HearthGuard  CinderStride  Dirigo  Smart Feeding Troughs
 ----------  -----------  ------------  ------  ---------------------
-26.1.2      0            4             330     330                  
-1.21.1      4            5             46      45                   
-1.21.11     1            9             9       5                    
+1.21.1      3            1             15      19                   
+26.1.2      2            0             13      14                   
+1.21.11     0            0             4       6                    
 26.1        0            0             0       0                    
 26.1.1      0            0             0       0                    
 
@@ -30,11 +30,11 @@ Today daily mod version breakdown
 ---------------------------------
 mod_version  HearthGuard  CinderStride  Dirigo  Smart Feeding Troughs
 -----------  -----------  ------------  ------  ---------------------
-1.2.0        0            0             2       377                  
-1.3.0        0            0             375     0                    
-1.1.0        0            12            8       1                    
-1.1.1        5            0             0       2                    
-1.0.0        0            6             0       0                    
+1.2.0        0            0             1       37                   
+1.3.0        0            0             31      0                    
+1.1.1        5            0             0       0                    
+1.0.0        0            0             0       2                    
+1.1.0        0            1             0       0                    
 1.0.1        0            0             0       0                    
 1.0.3        0            0             0       0                    
 1.0.2        0            0             0       0                    
